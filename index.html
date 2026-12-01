@@ -293,7 +293,7 @@
         <ul class="text-xs sm:text-sm text-[var(--muted-foreground)] space-y-1.5 list-disc pl-5">
           <li><strong class="text-[var(--foreground)]">항공 일정:</strong> 가는 편 KE2185 (B737-8, 일반석 K 스탠다드) / 오는 편 KE2186 (B737-8, 일반석 S 스탠다드) · 12/30(수) 귀국 완료.</li>
           <li><strong class="text-[var(--foreground)]">숙소 짐 보관:</strong> 1일차 12:15경 APA 호텔 프론트에 짐 먼저 보관 후 점심·동물원 이동, 16:30 이후 정식 체크인.</li>
-          <li><strong class="text-[var(--foreground)]">JR 간사이 와이드 패스:</strong> 3일차 오카야마↔신오사카 신칸센(노조미·사쿠라 등) 및 오사카 JR선, 4일차 오카야마↔우노 JR 우노선에 적용 (오사카 메트로 지하철은 ICOCA 등 별도 요금).</li>
+          <li><strong class="text-[var(--foreground)]">JR 간사이 와이드 패스 (5일 연속권):</strong> 2일차 오카야마↔구라시키(JR 산요본선·특급 야쿠모), 3일차 오카야마↔신오사카 신칸센(노조미·사쿠라 등) 및 오사카 JR선, 4일차 오카야마↔우노 JR 우노선에 모두 적용됩니다. (오사카 메트로 지하철·노면전차·버스는 별도 요금)</li>
         </ul>
       </div>
     </section>
@@ -349,14 +349,14 @@
         alert: null,
         items: [
           { time: "08:30 - 09:30", cat: "기상/조식", group: "food", place: "기상 및 호텔 주변 또는 역 내 조식", transport: "도보", tip: "" },
-          { time: "09:30 - 10:00", cat: "이동", group: "move", place: "오카야마역 → 구라시키역", transport: "JR 산요본선/하쿠비선 (약 16~17분)", tip: "특급 야쿠모 이용 시 약 11~12분" },
+          { time: "09:30 - 10:00", cat: "이동", group: "move", place: "오카야마역 → 구라시키역", transport: "JR 산요본선/하쿠비선 (약 16~17분)", tip: "JR 간사이 와이드 패스 적용 / 특급 야쿠모 이용 시 약 11~12분", jrPass: true },
           { time: "10:00 - 10:15", cat: "이동", group: "move", place: "구라시키역 → 구라시키 미관지구", transport: "도보 (약 10~15분)", tip: "역 남쪽 아케이드 상점가 경유 가능" },
           { time: "10:15 - 12:30", cat: "관광", group: "sight", place: "구라시키 미관지구 산책 & 상점 구경", transport: "도보", tip: "운하 거리, 데님 스트리트, 잡화점·기념품점" },
           { time: "12:30 - 13:40", cat: "식사", group: "food", place: "미관지구 내 점심 식사 & 카페", transport: "도보", tip: "붓카케우동, 데미카츠, 카페 거리 등" },
           { time: "13:40 - 14:40", cat: "관광", group: "sight", place: "아치신사(阿智神社) 참배 및 전망 감상", transport: "도보 (츠루가타산 계단)", tip: "경내 24시간 개방 / 수여소(오마모리·고슈인) 09:00~17:00" },
           { time: "14:40 - 15:40", cat: "관광", group: "sight", place: "신케이엔(新渓園) 정원 및 고택 관람", transport: "도보 (미관지구 인접)", tip: "09:00~17:00 (12/27 정상 개방, 12/29~1/3 휴관)" },
           { time: "15:40 - 17:30", cat: "관광/카페", group: "sight", place: "미관지구 자유시간 및 디저트·야경 산책", transport: "도보", tip: "해 질 녘 운하 야경 점등 감상" },
-          { time: "17:30 - 18:00", cat: "이동", group: "move", place: "구라시키역 → 오카야마역", transport: "JR 산요본선 (약 17분)", tip: "" },
+          { time: "17:30 - 18:00", cat: "이동", group: "move", place: "구라시키역 → 오카야마역", transport: "JR 산요본선 (약 17분)", tip: "JR 간사이 와이드 패스 적용", jrPass: true },
           { time: "18:00 - 20:00", cat: "식사", group: "food", place: "오카야마역 주변 저녁 식사", transport: "도보", tip: "오카야마 명물 데미카츠돈, 라멘, 이자카야 등" },
           { time: "20:00 -", cat: "휴식", group: "stay", place: "호텔 복귀 및 휴식", transport: "도보", tip: "2일차 마무리" }
         ]
