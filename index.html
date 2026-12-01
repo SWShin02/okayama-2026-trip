@@ -6,6 +6,7 @@
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" content="#1f3a6e" />
   <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="data:," />
   <meta property="og:title" content="2026 오카야마 4박 5일 여행 타임테이블" />
   <meta property="og:description" content="2026.12.26(토)~12.30(수) · APA 호텔 연박 · 구라시키 · 오사카 당일치기 · 고라쿠엔 · 세토우치 온천" />
   <title>2026 오카야마 4박 5일 여행 타임테이블</title>
@@ -227,6 +228,49 @@
     .route a:hover g { opacity: .85; }
     .route a:focus-visible { outline: 3px solid var(--chart-1); outline-offset: 2px; }
 
+    /* ---------- Editing (add / delete) ---------- */
+    .sheet { max-height: 92vh; overflow-y: auto; }
+    .form { display: grid; gap: 12px; margin-top: 14px; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(--muted-foreground); }
+    .field input, .field select, .field textarea {
+      font: inherit; font-size: 16px; font-weight: 400; color: var(--foreground); width: 100%; min-height: 44px;
+      background: var(--background); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
+    }
+    .field textarea { resize: vertical; }
+    .field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible { outline: 3px solid var(--chart-1); outline-offset: 1px; }
+    .check { display: flex; gap: 10px; align-items: center; min-height: 44px; font-size: 14px; }
+    .check input { width: 20px; height: 20px; }
+    .err { margin: 0; min-height: 0; font-size: 13px; font-weight: 600; color: var(--error); }
+    .actions { display: flex; gap: 10px; justify-content: flex-end; position: sticky; bottom: -18px; padding: 10px 0 2px; background: var(--card); }
+    .btn { min-height: 44px; padding: 0 22px; border-radius: 12px; font-weight: 700; background: var(--card); border: 1px solid var(--border); }
+    .btn.primary { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+    .del {
+      margin: -8px -8px -8px auto; width: 40px; height: 40px; display: grid; place-items: center; flex-shrink: 0;
+      border-radius: 12px; color: var(--muted-foreground);
+    }
+    .del:hover { background: color-mix(in srgb, var(--error) 14%, transparent); color: var(--error); }
+    .del svg { width: 18px; height: 18px; }
+    .tag.mine { --c: var(--accent); }
+    .lk.danger { color: var(--error); }
+    .lk.danger:hover { border-color: var(--error); color: var(--error); }
+    .day-count { align-self: center; font-size: 13px; color: var(--muted-foreground); }
+    .day-tab.edited b::after { content: " \25CF"; font-size: 8px; vertical-align: middle; opacity: .75; color: var(--accent); }
+    .day-tab[aria-pressed="true"].edited b::after { color: currentColor; }
+    .fab {
+      position: fixed; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 40; width: 56px; height: 56px;
+      display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: #fff;
+      font-size: 30px; line-height: 1; box-shadow: 0 6px 20px rgba(0,0,0,.3);
+    }
+    .fab:hover { filter: brightness(1.08); }
+    #toast {
+      position: fixed; left: 0; right: 0; margin: 0 auto; width: fit-content; bottom: 88px; z-index: 70; display: none; align-items: center; gap: 12px;
+      max-width: calc(100% - 32px); padding: 8px 8px 8px 16px; border-radius: 14px; font-size: 14px; font-weight: 600;
+      background: var(--foreground); color: var(--background); box-shadow: 0 8px 24px rgba(0,0,0,.3);
+    }
+    #toast.show { display: flex; }
+    #toast button { white-space: nowrap; min-height: 40px; padding: 0 14px; border-radius: 10px; font-weight: 800; background: color-mix(in srgb, var(--background) 18%, transparent); color: inherit; }
+
     /* ---------- Grid view ---------- */
     .panel { background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 18px 16px; box-shadow: var(--shadow); }
     .panel h2 { font-size: 18px; font-weight: 800; }
@@ -270,8 +314,8 @@
     .refs strong { color: var(--foreground); }
 
     /* ---------- Modal ---------- */
-    #detail-modal { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(8,12,24,.6); }
-    #detail-modal.open { display: flex; }
+    #detail-modal, #edit-modal { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(8,12,24,.6); }
+    #detail-modal.open, #edit-modal.open { display: flex; }
     .sheet { width: 100%; max-width: 440px; background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 18px; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
     .sheet-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
     .sheet h3 { font-size: 18px; font-weight: 800; line-height: 1.35; margin-top: 2px; }
@@ -282,7 +326,7 @@
     .box small { display: block; font-size: 12px; color: var(--muted-foreground); }
     .box div { font-size: 14px; margin-top: 2px; }
     @media (max-width: 640px) {
-      #detail-modal { align-items: flex-end; padding: 0; }
+      #detail-modal, #edit-modal { align-items: flex-end; padding: 0; }
       .sheet { max-width: none; border-radius: 22px 22px 0 0; padding-bottom: max(18px, env(safe-area-inset-bottom)); }
     }
 
@@ -302,7 +346,7 @@
       .hero .lead, .fact-k, .fact-s { color: #444; }
       .fact, .badge-h { border-color: #bbb; background: none; }
       .day, .panel { box-shadow: none; break-inside: avoid; }
-      .links { display: none; }
+      .links, .del, .fab, #toast { display: none; }
     }
   </style>
 </head>
@@ -481,6 +525,17 @@
         </div>
       </div>
 
+      <!-- My edits -->
+      <div class="panel" id="changes-panel">
+        <h2>내 일정 변경 내역</h2>
+        <p class="muted" style="margin-top: 2px;">일정을 추가·삭제하면 이 기기에 저장돼요. 공유 링크를 보내면 같이 가는 사람도 같은 일정으로 볼 수 있어요. 서로의 변경이 자동으로 합쳐지지는 않고, 마지막에 받은 링크의 내용으로 바뀌어요.</p>
+        <div id="changes-list" style="margin-top: 12px;"></div>
+        <div class="links no-print">
+          <button class="lk" onclick="shareEdits()">변경 공유 링크 복사</button>
+          <button class="lk danger" onclick="resetEdits()">모두 원래대로</button>
+        </div>
+      </div>
+
       <!-- Year-End Holiday & Operational Alerts -->
       <div class="two">
         <div class="panel">
@@ -510,6 +565,47 @@
       </div>
     </section>
   </main>
+
+  <button class="fab no-print" id="fab" onclick="openEdit()" aria-label="일정 추가" title="일정 추가">+</button>
+
+  <!-- Add-item form -->
+  <div id="edit-modal" role="dialog" aria-modal="true" aria-labelledby="edit-title" onclick="if(event.target===this) closeEdit()">
+    <form class="sheet" id="edit-form" onsubmit="submitEdit(event)" novalidate>
+      <div class="sheet-top">
+        <h3 id="edit-title">일정 추가</h3>
+        <button type="button" class="x" onclick="closeEdit()" aria-label="닫기">
+          <svg class="ic" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="form">
+        <label class="field"><span>일차</span><select id="f-day"></select></label>
+        <div class="row2">
+          <label class="field"><span>시작</span><input id="f-start" type="time" required></label>
+          <label class="field"><span>종료 (선택)</span><input id="f-end" type="time"></label>
+        </div>
+        <label class="field"><span>분류</span>
+          <select id="f-group">
+            <option value="sight">관광·온천</option>
+            <option value="food">식사·쇼핑</option>
+            <option value="move">이동·항공</option>
+            <option value="stay">숙소·휴식</option>
+          </select>
+        </label>
+        <label class="field"><span>제목 / 장소</span><input id="f-place" type="text" maxlength="80" required placeholder="예: 구라시키 아이비스퀘어 카페"></label>
+        <label class="field"><span>이동 수단 (선택)</span><input id="f-transport" type="text" maxlength="80" placeholder="예: 도보 10분"></label>
+        <label class="field"><span>메모 / 팁 (선택)</span><textarea id="f-tip" rows="2" maxlength="200"></textarea></label>
+        <label class="field"><span>링크 (선택)</span><input id="f-url" type="url" inputmode="url" maxlength="300" placeholder="https://"></label>
+        <label class="check"><input id="f-warn" type="checkbox"> 주의사항으로 표시 (휴관·공사 등)</label>
+        <p id="edit-error" class="err" role="alert"></p>
+        <div class="actions">
+          <button type="button" class="btn" onclick="closeEdit()">취소</button>
+          <button type="submit" class="btn primary">추가</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"><span id="toast-msg"></span><button id="toast-undo" type="button">되돌리기</button></div>
 
   <!-- Detail Modal for Grid View -->
   <div id="detail-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" onclick="if(event.target===this) closeModal()">
@@ -722,6 +818,7 @@
 
     function linksHtml(item) {
       const out = [];
+      if (item.url) out.push(lk(I_EXT, "링크 열기", esc(item.url)));
       const flight = ((item.transport || "").match(/KE\d{4}/) || [])[0];
       if (flight) {
         out.push(lk(I_EXT, `${flight} 항공편 조회`, `https://www.google.com/search?q=${flight}+flight+status`));
@@ -749,6 +846,211 @@
     let selectedDay = todayNo || 1; // 0 = all days, 1..5 = specific day
     let currentFilter = "all";
 
+    // ---- Edits: add / delete items. Saved on this device; shareable through a link. ----
+    // DAYS stays the original plan. `edits` is a small overlay on top of it, and DAYS_VIEW is the merged result
+    // that every view (timeline, grid, modal, alerts, change list) renders from.
+    const STORE_KEY = "okayama-trip-edits-v1";
+    const GROUPS = { sight: "관광·온천", food: "식사·쇼핑", move: "이동·항공", stay: "숙소·휴식" };
+    const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const baseId = (day, item) => day + "|" + item.time;
+    const newId = () => "u-" + (Math.random().toString(36) + "000000").slice(2, 10) + Date.now().toString(36).slice(-4);
+    const I_TRASH = ico('<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/>');
+
+    // Everything from localStorage or a shared link is untrusted: validate shape, length and characters.
+    function cleanItem(x) {
+      if (!x || typeof x !== "object") return null;
+      const str = (v, n) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, n) : "");
+      const day = Number(x.day);
+      const time = str(x.time, 20);
+      const place = str(x.place, 80);
+      if (!Number.isInteger(day) || day < 1 || day > DAYS.length || !place) return null;
+      if (!/^([01]\d|2[0-3]):[0-5]\d -( ([01]\d|2[0-3]):[0-5]\d)?$/.test(time)) return null;
+      const t = splitTime(time);
+      if (t.end && parseMinutes(t.end) <= parseMinutes(t.start)) return null;
+      const url = str(x.url, 300);
+      return {
+        id: typeof x.id === "string" && /^u-[a-z0-9]{6,24}$/.test(x.id) ? x.id : newId(),
+        day, time, place,
+        group: Object.keys(GROUPS).includes(x.group) ? x.group : "sight",
+        transport: str(x.transport, 80),
+        tip: str(x.tip, 200),
+        warn: x.warn === true,
+        url: /^https?:\/\/[^\s<>"']+$/.test(url) ? url : ""
+      };
+    }
+
+    function sanitizeEdits(o) {
+      const out = { added: [], removed: [] };
+      if (!o || typeof o !== "object") return out;
+      if (Array.isArray(o.added)) out.added = o.added.slice(0, 100).map(cleanItem).filter(Boolean);
+      if (Array.isArray(o.removed)) {
+        out.removed = [...new Set(o.removed.filter(id => typeof id === "string" && /^\d\|[\d: -]{1,20}$/.test(id)))].slice(0, 200);
+      }
+      return out;
+    }
+
+    function loadEdits() {
+      try { return sanitizeEdits(JSON.parse(localStorage.getItem(STORE_KEY))); } catch (e) { return sanitizeEdits(null); }
+    }
+    function saveEdits() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(edits)); } catch (e) { /* private mode: edits last until reload */ }
+    }
+
+    let edits = loadEdits();
+
+    // Shared link: #edits=<base64 of the edits JSON>. Ask before replacing this device's edits.
+    (function importShared() {
+      const m = location.hash.match(/^#edits=(.+)$/);
+      if (!m) return;
+      try {
+        const bin = atob(decodeURIComponent(m[1]));
+        const incoming = sanitizeEdits(JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)))));
+        const a = incoming.added.length, r = incoming.removed.length;
+        if (a + r > 0 && confirm(`공유된 일정 변경 ${a + r}건(추가 ${a}, 삭제 ${r})을 적용할까요?\n이 기기에 저장된 기존 변경은 덮어써져요.`)) {
+          edits = incoming;
+          saveEdits();
+        }
+      } catch (e) { /* broken link: ignore */ }
+      try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* file:// */ }
+    })();
+
+    function buildDays() {
+      const gone = new Set(edits.removed);
+      return DAYS.map(d => {
+        const base = d.items.filter(it => !gone.has(baseId(d.day, it))).map(it => ({ ...it, id: baseId(d.day, it) }));
+        const mine = edits.added.filter(a => a.day === d.day).map(a => ({
+          id: a.id, user: true, time: a.time, group: a.group, warn: a.warn, url: a.url,
+          cat: GROUPS[a.group], place: esc(a.place), transport: esc(a.transport), tip: esc(a.tip)
+        }));
+        const items = [...base, ...mine]
+          .map((it, i) => ({ it, i, s: parseMinutes(it.time) }))
+          .sort((x, y) => x.s - y.s || x.i - y.i)
+          .map(x => x.it);
+        return { ...d, items };
+      });
+    }
+    let DAYS_VIEW = buildDays();
+
+    const isEdited = day => edits.added.some(a => a.day === day) || edits.removed.some(id => id.startsWith(day + "|"));
+
+    function refresh() {
+      DAYS_VIEW = buildDays();
+      renderDayTabs();
+      renderTimeline();
+      if (currentView === "grid") renderGrid();
+      renderChanges();
+      renderAlerts();
+    }
+
+    let toastTimer;
+    function toast(msg, undo) {
+      const el = document.getElementById("toast");
+      const btn = document.getElementById("toast-undo");
+      document.getElementById("toast-msg").textContent = msg;
+      btn.classList.toggle("hidden", !undo);
+      btn.onclick = () => { if (undo) undo(); el.classList.remove("show"); };
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 7000);
+    }
+
+    // Every change goes through here so it can be undone from the toast.
+    function mutate(fn, msg) {
+      const before = JSON.stringify(edits);
+      fn();
+      saveEdits();
+      refresh();
+      toast(msg, () => { edits = sanitizeEdits(JSON.parse(before)); saveEdits(); refresh(); });
+    }
+
+    function delItem(id) {
+      mutate(() => {
+        if (id.startsWith("u-")) edits.added = edits.added.filter(a => a.id !== id);
+        else if (!edits.removed.includes(id)) edits.removed.push(id);
+      }, "일정을 삭제했어요");
+    }
+    function restoreItem(id) { mutate(() => { edits.removed = edits.removed.filter(x => x !== id); }, "일정을 복구했어요"); }
+    function resetEdits() {
+      if (edits.added.length + edits.removed.length === 0) return toast("되돌릴 변경이 없어요");
+      if (confirm("내가 바꾼 일정을 모두 원래대로 되돌릴까요?")) mutate(() => { edits = sanitizeEdits(null); }, "원래 일정으로 되돌렸어요");
+    }
+
+    async function shareEdits() {
+      if (edits.added.length + edits.removed.length === 0) return toast("공유할 변경이 없어요");
+      const b64 = btoa(Array.from(new TextEncoder().encode(JSON.stringify(edits)), b => String.fromCharCode(b)).join(""));
+      const url = location.href.split("#")[0] + "#edits=" + encodeURIComponent(b64);
+      try { await navigator.clipboard.writeText(url); toast("공유 링크를 복사했어요"); }
+      catch (e) { prompt("이 링크를 복사해서 보내세요", url); }
+    }
+
+    // ---- Add form ----
+    function openEdit(day) {
+      document.getElementById("edit-form").reset();
+      const sel = document.getElementById("f-day");
+      sel.innerHTML = DAYS.map(d => `<option value="${d.day}">${d.label} · ${d.date}</option>`).join("");
+      sel.value = String(day || selectedDay || 1);
+      document.getElementById("edit-error").textContent = "";
+      lastFocus = document.activeElement;
+      document.getElementById("edit-modal").classList.add("open");
+      document.getElementById("f-start").focus();
+    }
+    function closeEdit() {
+      const m = document.getElementById("edit-modal");
+      if (!m.classList.contains("open")) return;
+      m.classList.remove("open");
+      if (lastFocus) lastFocus.focus();
+    }
+    function submitEdit(e) {
+      e.preventDefault();
+      const v = id => document.getElementById(id).value.trim();
+      const err = msg => { document.getElementById("edit-error").textContent = msg; };
+      const start = v("f-start"), end = v("f-end"), place = v("f-place"), url = v("f-url");
+      if (!start) return err("시작 시간을 입력하세요.");
+      if (!place) return err("제목 또는 장소를 입력하세요.");
+      if (end && parseMinutes(end) <= parseMinutes(start)) return err("종료 시간은 시작 시간보다 늦어야 해요.");
+      if (url && !/^https?:\/\/[^\s<>"']+$/.test(url)) return err("링크는 http:// 또는 https:// 로 시작해야 해요.");
+      if (edits.added.length >= 100) return err("추가 일정은 최대 100개예요.");
+      const item = cleanItem({
+        day: Number(v("f-day")), time: end ? `${start} - ${end}` : `${start} -`, place, group: v("f-group"),
+        transport: v("f-transport"), tip: v("f-tip"), warn: document.getElementById("f-warn").checked, url
+      });
+      if (!item) return err("입력값을 확인해 주세요.");
+      mutate(() => { edits.added.push(item); }, "일정을 추가했어요");
+      closeEdit();
+      if (selectedDay !== 0 && selectedDay !== item.day) setDay(item.day);
+    }
+
+    // ---- Info view: what changed, with undo, plus user-added warnings ----
+    function renderChanges() {
+      const dayOf = n => DAYS.find(d => d.day === n);
+      const added = edits.added.map(a => `
+        <div class="a-card">
+          <div class="a-row"><span class="a-place">${esc(a.place)}</span><span class="a-day">추가 · ${dayOf(a.day).label} ${a.time}</span></div>
+          <div class="links"><button class="lk danger" onclick="delItem('${a.id}')">${I_TRASH}삭제</button></div>
+        </div>`);
+      const removed = edits.removed.map(id => {
+        const d = dayOf(Number(id.split("|")[0]));
+        const it = d && d.items.find(i => baseId(d.day, i) === id);
+        return it ? `
+        <div class="a-card">
+          <div class="a-row"><span class="a-place">${it.place}</span><span class="a-day">삭제 · ${d.label} ${it.time}</span></div>
+          <div class="links"><button class="lk" onclick="restoreItem('${id}')">복구</button></div>
+        </div>` : "";
+      });
+      const all = [...added, ...removed].join("");
+      document.getElementById("changes-list").innerHTML = all ||
+        `<div class="empty">아직 바꾼 일정이 없어요. '+' 버튼으로 일정을 추가하거나, 일정 카드의 휴지통으로 삭제해 보세요.</div>`;
+    }
+
+    function myWarnHtml() {
+      return DAYS_VIEW.flatMap(d => d.items.filter(i => i.user && i.warn).map(i => `
+        <div class="a-card w">
+          <div class="a-row"><span class="a-place">${i.place}</span><span class="a-day">내 일정 · ${d.label} ${d.date}</span></div>
+          <div class="a-hours">${i.time}</div>
+          ${i.tip ? `<div class="a-note">${i.tip}</div>` : ""}${linksHtml(i)}
+        </div>`)).join("");
+    }
+
     function setView(view) {
       currentView = view;
       ["timeline", "grid", "info"].forEach(v => {
@@ -756,6 +1058,7 @@
         document.getElementById("btn-view-" + v).setAttribute("aria-selected", String(v === view));
       });
       if (view === "grid") renderGrid();
+      document.getElementById("fab").classList.toggle("hidden", view === "info");
     }
 
     function setDay(dayNum) {
@@ -776,7 +1079,7 @@
     function renderDayTabs() {
       const tabs = [{ day: 0, label: "전체 5일", date: "한눈에" }, ...DAYS];
       document.getElementById("day-tabs").innerHTML = tabs.map(t => `
-        <button class="day-tab${t.day && t.day === todayNo ? " today" : ""}" aria-pressed="${selectedDay === t.day}" onclick="setDay(${t.day})">
+        <button class="day-tab${t.day && t.day === todayNo ? " today" : ""}${t.day && isEdited(t.day) ? " edited" : ""}" aria-pressed="${selectedDay === t.day}" onclick="setDay(${t.day})">
           <b>${t.label}</b><span>${t.date}</span>
         </button>`).join("");
       const on = document.querySelector('.day-tab[aria-pressed="true"]');
@@ -806,7 +1109,7 @@
 
     function renderTimeline() {
       const container = document.getElementById("timeline-container");
-      const targetDays = selectedDay === 0 ? DAYS : DAYS.filter(d => d.day === selectedDay);
+      const targetDays = selectedDay === 0 ? DAYS_VIEW : DAYS_VIEW.filter(d => d.day === selectedDay);
 
       container.innerHTML = targetDays.map(dayObj => {
         const filtered = dayObj.items.filter(item => {
@@ -820,7 +1123,7 @@
           : "";
 
         const itemsHtml = filtered.length === 0
-          ? `<div class="empty">선택한 필터에 해당하는 일정이 없습니다.</div>`
+          ? `<div class="empty">${currentFilter === "all" ? "등록된 일정이 없습니다. 위의 '+ 일정 추가'로 넣어 보세요." : "선택한 필터에 해당하는 일정이 없습니다."}</div>`
           : `<ol class="tl">${filtered.map(item => {
               const t = splitTime(item.time);
               const now = isNow(dayObj, item);
@@ -836,6 +1139,8 @@
                       ${now ? `<span class="tag now">NOW</span>` : ""}
                       <span class="tag">${item.cat}</span>
                       ${item.jrPass ? jrTag("JR패스") : ""}
+                      ${item.user ? `<span class="tag mine">내 일정</span>` : ""}
+                      <button class="del no-print" onclick="delItem('${item.id}')" aria-label="이 일정 삭제" title="삭제">${I_TRASH}</button>
                     </div>
                     <div class="place">${item.place}</div>
                     ${item.transport && item.transport !== "-" ? `<div class="transport">${ARROW}<span>${item.transport}</span></div>` : ""}
@@ -855,6 +1160,10 @@
               <h2>${dayObj.title}</h2>
               <p class="sub">${dayObj.subtitle}</p>
               <div class="chips">${dayObj.highlights.map(h => `<span class="chip">#${h}</span>`).join("")}</div>
+              <div class="links no-print">
+                <button class="lk" onclick="openEdit(${dayObj.day})">+ 일정 추가</button>
+                <span class="day-count">일정 ${dayObj.items.length}개</span>
+              </div>
               ${alertHtml}
             </div>
             ${itemsHtml}
@@ -862,12 +1171,42 @@
       }).join("");
     }
 
+    // Side-by-side lanes for items whose times overlap (possible now that people can add items).
+    function assignLanes(list) {
+      const sorted = [...list].sort((x, y) => x.s - y.s || x.e - y.e);
+      let cluster = [], clusterEnd = -1, laneEnds = [];
+      const flush = () => {
+        const n = Math.max(...cluster.map(x => x.lane)) + 1;
+        cluster.forEach(x => { x.lanes = n; });
+        cluster = []; clusterEnd = -1; laneEnds = [];
+      };
+      sorted.forEach(x => {
+        if (cluster.length && x.s >= clusterEnd) flush();
+        let l = laneEnds.findIndex(end => end <= x.s);
+        if (l < 0) l = laneEnds.length;
+        laneEnds[l] = x.e;
+        x.lane = l;
+        cluster.push(x);
+        clusterEnd = Math.max(clusterEnd, x.e);
+      });
+      if (cluster.length) flush();
+    }
+
     function renderGrid() {
       const container = document.getElementById("grid-container");
-      const startHour = 6;
-      const endHour = 22;
-      const pxPerHour = 80;   // 20-min items stay >= 24px, so blocks never overlap
+      const pxPerHour = 80;   // 20-min items stay >= 24px, so blocks never overlap vertically
       const headH = 52;
+
+      // Parse every item once; the visible hour range grows if someone adds an early/late item.
+      const parsed = DAYS_VIEW.map(d => d.items.map((item, idx) => {
+        const { start, end } = splitTime(item.time);
+        const s = parseMinutes(start);
+        const e = end ? parseMinutes(end) : s + 60;
+        return { item, idx, s, e, vis: Math.max(e, s + 20) };
+      }));
+      const all = parsed.flat();
+      const startHour = Math.min(6, Math.floor(Math.min(...all.map(x => x.s)) / 60));
+      const endHour = Math.min(24, Math.max(22, Math.ceil(Math.max(...all.map(x => x.vis)) / 60)));
       const totalHeight = (endHour - startHour) * pxPerHour;
 
       const hourLabels = [];
@@ -878,21 +1217,21 @@
         hourGuides.push(`<div style="position:absolute; left:0; right:0; top:${top}px; border-top:1px solid var(--card-border); pointer-events:none;"></div>`);
       }
 
-      const columns = DAYS.map(d => {
-        const blocks = d.items.map((item, idx) => {
-          const { start, end } = splitTime(item.time);
-          const s = parseMinutes(start);
-          if (s === null) return "";
-          const e = end ? parseMinutes(end) : Math.min(s + 60, endHour * 60);
-          const cs = Math.max(s, startHour * 60);
-          const ce = Math.min(e, endHour * 60);
+      const columns = DAYS_VIEW.map((d, di) => {
+        const list = parsed[di].map(x => ({ ...x, s: x.s, e: x.vis }));
+        assignLanes(list);
+        const blocks = list.map(x => {
+          const { item, idx } = x;
+          const cs = Math.max(x.s, startHour * 60);
           const top = ((cs - startHour * 60) / 60) * pxPerHour;
-          const height = Math.max(((ce - cs) / 60) * pxPerHour - 2, 16);
-          const showTime = height >= 40;
-          const twoLines = height >= 58;
+          const endStr = splitTime(item.time).end;
+          const real = endStr ? parseMinutes(endStr) : x.s + 60;
+          const height = Math.max(((Math.min(real, endHour * 60) - cs) / 60) * pxPerHour - 2, 16);
+          const showTime = height >= 40 && x.lanes < 3;
+          const twoLines = height >= 58 && x.lanes < 3;
           return `
             <button class="g-block${height < 24 ? " tiny" : ""}" onclick="openModal(${d.day}, ${idx})" aria-label="${d.label} ${item.time} ${item.place}" title="${item.time} · ${item.place}"
-              style="top:${top}px; height:${height}px; --bc:${colorOf(item)};">
+              style="top:${top}px; height:${height}px; left:calc(${x.lane} * 100% / ${x.lanes} + 3px); width:calc(100% / ${x.lanes} - 6px); right:auto; --bc:${colorOf(item)};">
               <div class="gp${twoLines ? " two" : ""}">${item.warn ? "⚠️ " : ""}${item.place}</div>
               ${showTime ? `<div class="gt num">${item.time}</div>` : ""}
             </button>`;
@@ -920,33 +1259,38 @@
 
     let lastFocus = null;
     function openModal(dayNum, idx) {
-      const d = DAYS.find(x => x.day === dayNum);
+      const d = DAYS_VIEW.find(x => x.day === dayNum);
       const item = d.items[idx];
       const color = colorOf(item);
 
       document.getElementById("modal-meta").textContent = `${d.label} ${d.date} · ${item.time}`;
-      document.getElementById("modal-title").textContent = item.place;
+      document.getElementById("modal-title").innerHTML = item.place;
       document.getElementById("modal-body").innerHTML = `
         <div class="tags" style="margin-top:12px; --c:${color};">
           <span class="tag">${item.cat}</span>
           ${item.jrPass ? jrTag("JR 간사이 와이드 패스") : ""}
+          ${item.user ? `<span class="tag mine">내 일정</span>` : ""}
         </div>
         ${item.transport && item.transport !== "-" ? `<div class="box"><small>이동 수단 &amp; 소요시간</small><div style="font-weight:600;">${item.transport}</div></div>` : ""}
         ${item.tip ? `<div class="box${item.warn ? " w" : ""}"><small>비고 / 운영시간 &amp; 팁</small><div style="line-height:1.6;">${item.tip}</div></div>` : ""}
       `;
       document.getElementById("modal-body").insertAdjacentHTML("beforeend", linksHtml(item));
+      document.getElementById("modal-body").insertAdjacentHTML("beforeend",
+        `<div class="links"><button class="lk danger" onclick="delItem('${item.id}'); closeModal()">${I_TRASH}이 일정 삭제</button></div>`);
       lastFocus = document.activeElement;
       document.getElementById("detail-modal").classList.add("open");
       document.getElementById("modal-close").focus();
     }
 
     function closeModal() {
-      document.getElementById("detail-modal").classList.remove("open");
+      const m = document.getElementById("detail-modal");
+      if (!m.classList.contains("open")) return;
+      m.classList.remove("open");
       if (lastFocus) lastFocus.focus();
     }
 
     function renderAlerts() {
-      document.getElementById("warn-list").innerHTML = ALERTS_WARN.map(a => `
+      document.getElementById("warn-list").innerHTML = myWarnHtml() + ALERTS_WARN.map(a => `
         <div class="a-card w">
           <div class="a-row"><span class="a-place">${a.place}</span><span class="a-day">${a.day}</span></div>
           <div class="a-hours">${a.hours}</div>
@@ -1001,15 +1345,16 @@
 
     // Keyboard navigation (Left/Right arrow to switch days, Esc closes modal)
     document.addEventListener("keydown", e => {
-      if (e.key === "Escape") closeModal();
+      if (e.key === "Escape") { closeModal(); closeEdit(); }
       if (currentView !== "timeline" || e.altKey || e.ctrlKey || e.metaKey) return;
-      if (document.getElementById("detail-modal").classList.contains("open")) return;
+      if (document.querySelector("#detail-modal.open, #edit-modal.open") || e.target.matches("input, textarea, select")) return;
       if (e.key === "ArrowRight") setDay(selectedDay >= 5 ? 0 : selectedDay + 1);
       if (e.key === "ArrowLeft") setDay(selectedDay <= 0 ? 5 : selectedDay - 1);
     });
 
     // Initialize
     renderAlerts();
+    renderChanges();
     setView("timeline");
     setFilter("all");
     renderDayTabs();
