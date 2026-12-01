@@ -251,6 +251,10 @@
     }
     .del:hover { background: color-mix(in srgb, var(--error) 14%, transparent); color: var(--error); }
     .del svg { width: 18px; height: 18px; }
+    .del.armed, .lk.danger.armed {
+      width: auto; padding: 0 12px; font-size: 13px; font-weight: 800; white-space: nowrap;
+      background: var(--error); border-color: var(--error); color: #fff;
+    }
     .tag.mine { --c: var(--accent); }
     .lk.danger { color: var(--error); }
     .lk.danger:hover { border-color: var(--error); color: var(--error); }
@@ -998,7 +1002,7 @@
       btn.onclick = () => { if (undo) undo(); el.classList.remove("show"); };
       el.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove("show"), 7000);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 10000);
     }
 
     async function rpc(fn, body) {
@@ -1165,7 +1169,41 @@
       toast(msg, () => applyChange(clone(before)));
     }
 
+    // Items someone added are removed from the list for good, so keep the last few on this device and let them be restored.
+    const TRASH_KEY = "okayama-trip-trash-v1";
+    let trash = (store.get(TRASH_KEY) || []).map(cleanItem).filter(Boolean).slice(0, 20);
+
+    // Two taps to delete: the first arms the button for 4 seconds, the second deletes.
+    function askDelete(btn, id, after) {
+      if (btn.dataset.armed) { delItem(id); if (after) after(); return; }
+      btn.dataset.armed = "1";
+      btn.dataset.html = btn.innerHTML;
+      btn.classList.add("armed");
+      btn.innerHTML = "정말 삭제?";
+      btn.setAttribute("aria-label", "한 번 더 누르면 삭제돼요");
+      setTimeout(() => {
+        if (!btn.isConnected || !btn.dataset.armed) return;
+        btn.innerHTML = btn.dataset.html;
+        btn.classList.remove("armed");
+        delete btn.dataset.armed;
+        btn.setAttribute("aria-label", "이 일정 삭제");
+      }, 4000);
+    }
+
+    function restoreTrash(id) {
+      const it = trash.find(t => t.id === id);
+      if (!it) return;
+      trash = trash.filter(t => t.id !== id);
+      store.set(TRASH_KEY, trash);
+      mutate(() => { if (!edits.added.some(a => a.id === id)) edits.added.push(it); }, "일정을 복구했어요");
+    }
+
     function delItem(id) {
+      const gone = id.startsWith("u-") && edits.added.find(a => a.id === id);
+      if (gone) {
+        trash = [gone, ...trash.filter(t => t.id !== id)].slice(0, 20);
+        store.set(TRASH_KEY, trash);
+      }
       mutate(() => {
         if (id.startsWith("u-")) edits.added = edits.added.filter(a => a.id !== id);
         else if (!edits.removed.includes(id)) edits.removed.push(id);
@@ -1221,7 +1259,7 @@
       const added = edits.added.map(a => `
         <div class="a-card">
           <div class="a-row"><span class="a-place">${esc(a.place)}</span><span class="a-day">추가 · ${dayOf(a.day).label} ${a.time}</span></div>
-          <div class="links"><button class="lk danger" onclick="delItem('${a.id}')">${I_TRASH}삭제</button></div>
+          <div class="links"><button class="lk danger" onclick="askDelete(this, '${a.id}')">${I_TRASH}삭제</button></div>
         </div>`);
       const removed = edits.removed.map(id => {
         const d = dayOf(Number(id.split("|")[0]));
@@ -1233,8 +1271,15 @@
         </div>` : "";
       });
       const all = [...added, ...removed].join("");
-      document.getElementById("changes-list").innerHTML = all ||
-        `<div class="empty">아직 바꾼 일정이 없어요. '+' 버튼으로 일정을 추가하거나, 일정 카드의 휴지통으로 삭제해 보세요.</div>`;
+      const live = new Set(edits.added.map(a => a.id));
+      const gone = trash.filter(t => !live.has(t.id)).map(t => `
+        <div class="a-card">
+          <div class="a-row"><span class="a-place">${esc(t.place)}</span><span class="a-day">삭제됨 · ${dayOf(t.day).label} ${t.time}</span></div>
+          <div class="links"><button class="lk" onclick="restoreTrash('${t.id}')">복구</button></div>
+        </div>`).join("");
+      document.getElementById("changes-list").innerHTML = (all || gone)
+        ? all + (gone ? `<p class="muted" style="margin: 14px 0 6px; font-weight: 600;">최근 삭제한 일정 (이 기기에서 삭제한 것)</p>${gone}` : "")
+        : `<div class="empty">아직 바꾼 일정이 없어요. '+' 버튼으로 일정을 추가하거나, 일정 카드의 휴지통으로 삭제해 보세요.</div>`;
     }
 
     function myWarnHtml() {
@@ -1335,7 +1380,7 @@
                       <span class="tag">${item.cat}</span>
                       ${item.jrPass ? jrTag("JR패스") : ""}
                       ${item.user ? `<span class="tag mine">추가한 일정</span>` : ""}
-                      <button class="del no-print" onclick="delItem('${item.id}')" aria-label="이 일정 삭제" title="삭제">${I_TRASH}</button>
+                      <button class="del no-print" onclick="askDelete(this, '${item.id}')" aria-label="이 일정 삭제" title="삭제">${I_TRASH}</button>
                     </div>
                     <div class="place">${item.place}</div>
                     ${item.transport && item.transport !== "-" ? `<div class="transport">${ARROW}<span>${item.transport}</span></div>` : ""}
@@ -1471,7 +1516,7 @@
       `;
       document.getElementById("modal-body").insertAdjacentHTML("beforeend", linksHtml(item));
       document.getElementById("modal-body").insertAdjacentHTML("beforeend",
-        `<div class="links"><button class="lk danger" onclick="delItem('${item.id}'); closeModal()">${I_TRASH}이 일정 삭제</button></div>`);
+        `<div class="links"><button class="lk danger" onclick="askDelete(this, '${item.id}', closeModal)">${I_TRASH}이 일정 삭제</button></div>`);
       lastFocus = document.activeElement;
       document.getElementById("detail-modal").classList.add("open");
       document.getElementById("modal-close").focus();
