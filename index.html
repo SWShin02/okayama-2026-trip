@@ -234,14 +234,20 @@
     .muted { color: var(--muted-foreground); font-size: 13px; }
     .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 13px; color: var(--muted-foreground); }
     .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
-    #grid-container { margin-top: 14px; overflow-x: auto; border-radius: 12px; }
+    #grid-container { margin-top: 14px; overflow: auto; max-height: 78vh; border: 1px solid var(--card-border); border-radius: 14px; background: var(--card); }
+    .swipe-hint { display: none; margin-top: 8px; font-size: 13px; color: var(--muted-foreground); }
+    @media (max-width: 900px) { .swipe-hint { display: block; } }
     .g-block {
-      position: absolute; left: 4px; right: 4px; z-index: 10; padding: 3px 8px; border-radius: 10px; text-align: left; overflow: hidden;
-      border: 1px solid var(--bc); background: color-mix(in srgb, var(--bc) 17%, var(--card));
+      position: absolute; left: 4px; right: 4px; z-index: 10; padding: 2px 8px; border-radius: 8px; text-align: left; overflow: hidden;
+      border: 1px solid var(--bc); border-left: 4px solid var(--bc);
+      background: color-mix(in srgb, var(--bc) 17%, var(--card)); display: flex; flex-direction: column; justify-content: center;
     }
-    .g-block:hover { filter: brightness(1.06); }
-    .g-block .gp { font-size: 12px; font-weight: 700; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .g-block .gt { font-size: 11px; color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .g-block.tiny { padding-top: 0; padding-bottom: 0; }
+    .g-block.tiny .gp { line-height: 1.1; }
+    .g-block:hover { filter: brightness(1.06); z-index: 15; }
+    .g-block .gp { font-size: 12px; font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .g-block .gp.two { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+    .g-block .gt { font-size: 11px; line-height: 1.25; color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     /* ---------- Info view ---------- */
     .stack { display: grid; gap: 16px; }
@@ -386,6 +392,7 @@
           <span><i style="background: var(--chart-2);"></i>이동/항공</span>
           <span><i style="background: var(--chart-4);"></i>숙소/휴식</span>
         </div>
+        <p class="swipe-hint">↔ 좌우로 밀어서 5일 전체를 볼 수 있어요. 시간 줄은 고정돼요.</p>
         <div id="grid-container"></div>
       </div>
     </section>
@@ -859,7 +866,7 @@
       const container = document.getElementById("grid-container");
       const startHour = 6;
       const endHour = 22;
-      const pxPerHour = 48;
+      const pxPerHour = 80;   // 20-min items stay >= 24px, so blocks never overlap
       const headH = 52;
       const totalHeight = (endHour - startHour) * pxPerHour;
 
@@ -867,7 +874,7 @@
       const hourGuides = [];
       for (let h = startHour; h <= endHour; h++) {
         const top = (h - startHour) * pxPerHour;
-        hourLabels.push(`<span class="num muted" style="position:absolute; right:8px; top:${top - 8}px; font-size:12px;">${String(h).padStart(2, "0")}:00</span>`);
+        hourLabels.push(`<span class="num muted" style="position:absolute; right:8px; top:${h === startHour ? 2 : top - 8}px; font-size:12px;">${String(h).padStart(2, "0")}:00</span>`);
         hourGuides.push(`<div style="position:absolute; left:0; right:0; top:${top}px; border-top:1px solid var(--card-border); pointer-events:none;"></div>`);
       }
 
@@ -880,17 +887,19 @@
           const cs = Math.max(s, startHour * 60);
           const ce = Math.min(e, endHour * 60);
           const top = ((cs - startHour * 60) / 60) * pxPerHour;
-          const height = Math.max(((ce - cs) / 60) * pxPerHour - 2, 26);
+          const height = Math.max(((ce - cs) / 60) * pxPerHour - 2, 16);
+          const showTime = height >= 40;
+          const twoLines = height >= 58;
           return `
-            <button class="g-block" onclick="openModal(${d.day}, ${idx})" aria-label="${d.label} ${item.time} ${item.place}"
+            <button class="g-block${height < 24 ? " tiny" : ""}" onclick="openModal(${d.day}, ${idx})" aria-label="${d.label} ${item.time} ${item.place}" title="${item.time} · ${item.place}"
               style="top:${top}px; height:${height}px; --bc:${colorOf(item)};">
-              <div class="gp">${item.warn ? "⚠️ " : ""}${item.place}</div>
-              ${height >= 40 ? `<div class="gt num">${item.time}</div>` : ""}
+              <div class="gp${twoLines ? " two" : ""}">${item.warn ? "⚠️ " : ""}${item.place}</div>
+              ${showTime ? `<div class="gt num">${item.time}</div>` : ""}
             </button>`;
         }).join("");
 
         return `
-          <div style="flex:1; min-width:160px; border-left:1px solid var(--card-border);">
+          <div style="flex:1; min-width:170px; border-left:1px solid var(--card-border);">
             <div style="position:sticky; top:0; z-index:20; height:${headH}px; padding:6px 8px; text-align:center; background:var(--card); border-bottom:1px solid var(--border); display:flex; flex-direction:column; justify-content:center;">
               <div style="font-size:13px; font-weight:800;${d.day === todayNo ? " color:var(--accent);" : ""}">${d.label} · ${d.date}</div>
               <div class="muted" style="font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${d.highlights[0]}</div>
@@ -900,9 +909,9 @@
       }).join("");
 
       container.innerHTML = `
-        <div style="min-width:860px; display:flex;">
-          <div style="width:52px; flex-shrink:0;">
-            <div style="height:${headH}px; border-bottom:1px solid var(--border);"></div>
+        <div style="min-width:900px; display:flex;">
+          <div style="width:56px; flex-shrink:0; position:sticky; left:0; z-index:30; background:var(--card);">
+            <div style="position:sticky; top:0; z-index:35; height:${headH}px; background:var(--card); border-bottom:1px solid var(--border);"></div>
             <div style="position:relative; height:${totalHeight}px;">${hourLabels.join("")}</div>
           </div>
           <div style="flex:1; display:flex;">${columns}</div>
