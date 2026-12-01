@@ -113,6 +113,13 @@
     .fact-v { font-size: 16px; font-weight: 700; line-height: 1.3; margin-top: 1px; }
     .fact-s { font-size: 13px; color: rgba(255,255,255,.85); margin-top: 2px; }
     .fact.warn { border-color: rgba(255,214,140,.55); background: rgba(255,200,100,.14); }
+    a.fact { color: inherit; text-decoration: none; transition: background .15s, transform .15s; }
+    a.fact:hover { background: rgba(255,255,255,.2); }
+    a.fact.warn:hover { background: rgba(255,200,100,.26); }
+    a.fact:active { transform: scale(.99); }
+    a.fact:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+    a.fact::after { content: "\2197"; margin-left: auto; align-self: center; padding-left: 4px; font-size: 16px; opacity: .8; }
+    a.fact.warn::after { content: "\2193"; }
 
     /* ---------- Controls ---------- */
     .seg {
@@ -205,6 +212,21 @@
     }
     .empty { padding: 28px 0; text-align: center; font-size: 14px; color: var(--muted-foreground); }
 
+    /* ---------- Link buttons ---------- */
+    .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .lk {
+      display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; text-decoration: none; color: var(--foreground);
+      background: var(--card); border: 1px solid var(--border); transition: border-color .15s, color .15s;
+    }
+    .lk:hover { border-color: var(--chart-1); color: var(--chart-1); }
+    .lk svg { width: 15px; height: 15px; flex-shrink: 0; }
+    a.tag { text-decoration: none; }
+    a.tag:hover { text-decoration: underline; }
+    .route a { cursor: pointer; }
+    .route a:hover g { opacity: .85; }
+    .route a:focus-visible { outline: 3px solid var(--chart-1); outline-offset: 2px; }
+
     /* ---------- Grid view ---------- */
     .panel { background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 18px 16px; box-shadow: var(--shadow); }
     .panel h2 { font-size: 18px; font-weight: 800; }
@@ -274,6 +296,7 @@
       .hero .lead, .fact-k, .fact-s { color: #444; }
       .fact, .badge-h { border-color: #bbb; background: none; }
       .day, .panel { box-shadow: none; break-inside: avoid; }
+      .links { display: none; }
     }
   </style>
 </head>
@@ -293,38 +316,38 @@
 
       <!-- Key Trip Info Cards -->
       <div class="facts">
-        <div class="fact">
+        <a class="fact" href="https://www.google.com/search?q=KE2185+flight+status" target="_blank" rel="noopener noreferrer">
           <div class="fact-ic"><svg class="ic" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg></div>
           <div>
             <div class="fact-k">가는 편 · 12/26(토)</div>
             <div class="fact-v num">09:05 ICN → 10:45 OKJ</div>
             <div class="fact-s">대한항공 KE2185 · 1시간 40분</div>
           </div>
-        </div>
-        <div class="fact">
+        </a>
+        <a class="fact" href="https://www.google.com/search?q=KE2186+flight+status" target="_blank" rel="noopener noreferrer">
           <div class="fact-ic"><svg class="ic" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg></div>
           <div>
             <div class="fact-k">오는 편 · 12/30(수)</div>
             <div class="fact-v num">11:55 OKJ → 13:40 ICN</div>
             <div class="fact-s">대한항공 KE2186 · 1시간 45분</div>
           </div>
-        </div>
-        <div class="fact">
+        </a>
+        <a class="fact" href="https://www.google.com/maps/search/?api=1&amp;query=APA+Hotel+Okayama+Ekimae" target="_blank" rel="noopener noreferrer">
           <div class="fact-ic"><svg class="ic" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0h6"/></svg></div>
           <div>
             <div class="fact-k">숙소 (4박 연박)</div>
             <div class="fact-v">APA 호텔 오카야마-에키마에</div>
             <div class="fact-s">역 도보 6~7분 · CI 15:00 / CO 10:00</div>
           </div>
-        </div>
-        <div class="fact warn">
+        </a>
+        <a class="fact warn" href="#view-info" onclick="goInfo(event)">
           <div class="fact-ic"><svg class="ic" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg></div>
           <div>
             <div class="fact-k">연말 체크 포인트</div>
             <div class="fact-v">휴관·공사 3곳 확인</div>
             <div class="fact-s">오사카성·오카야마성 천수각 · 글리코상</div>
           </div>
-        </div>
+        </a>
       </div>
     </div>
   </header>
@@ -649,6 +672,67 @@
     const colorOf = item => item.warn ? "var(--warning)" : (GROUP_COLOR[item.group] || "var(--primary)");
     const ARROW = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>`;
 
+    // ---- Links: official sites (checked) + Google Maps for everything else ----
+    // Rules are matched top-down against the place text, so put specific ones first.
+    const JR_URL = "https://www.westjr.co.jp/travel-information/en/tickets-passes/jrwest-rail-pass/kansai_wide/";
+    const PLACES = [
+      { re: /글리코/, q: "Glico Man Sign Dotonbori" },
+      { re: /APA 호텔/, q: "APA Hotel Okayama Ekimae" },
+      { re: /인천국제공항/, q: "Incheon International Airport Terminal 2" },
+      { re: /오카야마 공항/, q: "Okayama Momotaro Airport" },
+      { re: /이케다 동물원/, q: "Ikeda Zoo Okayama", site: "https://ikedazoo.jp/" },
+      { re: /이온몰/, q: "AEON Mall Okayama", site: "https://aeonmall-okayama.com/" },
+      { re: /아치신사/, q: "Achi Shrine Kurashiki", site: "https://achi.or.jp/" },
+      { re: /신케이엔/, q: "Shinkeien Kurashiki", site: "https://www.kurashiki-tabi.jp/see/see-6299/" },
+      { re: /미관지구/, q: "Kurashiki Bikan Historical Quarter" },
+      { re: /구라시키역/, q: "Kurashiki Station" },
+      { re: /고라쿠엔|조시타/, q: "Okayama Korakuen Garden", site: "https://okayama-korakuen.jp/" },
+      { re: /오카야마성/, q: "Okayama Castle", site: "https://okayama-castle.jp/" },
+      { re: /이즈시초/, q: "出石町 岡山市北区" },
+      { re: /타마노유/, q: "Setouchi Onsen Tamanoyu Uno", site: "https://www.seto-tamanoyu.jp/" },
+      { re: /우노역/, q: "Uno Station Okayama" },
+      { re: /신오사카역/, q: "Shin-Osaka Station" },
+      { re: /오사카조코엔역/, q: "Osakajokoen Station" },
+      { re: /오사카성/, q: "Osaka Castle", site: "https://www.osakacastle.net/" },
+      { re: /오사카역|우메다/, q: "Umeda Osaka Station" },
+      { re: /난바역/, q: "Namba Station Osaka" },
+      { re: /신사이바시|도톤보리/, q: "Dotonbori Osaka" },
+      { re: /오사카 당일치기/, q: "Osaka Station" },
+      { re: /호텔 복귀/, q: "APA Hotel Okayama Ekimae" },
+      { re: /출국 심사/, q: "Okayama Momotaro Airport" },
+      { re: /오카야마역/, q: "Okayama Station" }
+    ];
+    const resolve = text => PLACES.find(p => p.re.test(text));
+    const gmaps = q => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+    const gdir = (a, b, mode) => "https://www.google.com/maps/dir/?api=1&travelmode=" + mode +
+      "&origin=" + encodeURIComponent(a) + "&destination=" + encodeURIComponent(b);
+    const ico = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+    const I_PIN = ico('<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>');
+    const I_NAV = ico('<polygon points="3 11 22 2 13 21 11 13 3 11"/>');
+    const I_EXT = ico('<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>');
+    const lk = (icon, label, href) =>
+      `<a class="lk" href="${href}" target="_blank" rel="noopener noreferrer">${icon}${label}</a>`;
+
+    function linksHtml(item) {
+      const out = [];
+      const flight = ((item.transport || "").match(/KE\d{4}/) || [])[0];
+      if (flight) {
+        out.push(lk(I_EXT, `${flight} 항공편 조회`, `https://www.google.com/search?q=${flight}+flight+status`));
+      } else {
+        const parts = item.place.split(/\s*→\s*/);
+        const from = resolve(parts[0]);
+        const to = resolve(parts[parts.length - 1]);
+        if (parts.length > 1 && from && to && from.q !== to.q) {
+          out.push(lk(I_NAV, "길찾기", gdir(from.q, to.q, /^\s*도보/.test(item.transport || "") ? "walking" : "transit")));
+        } else if (to) {
+          out.push(lk(I_PIN, "지도", gmaps(to.q)));
+        }
+        if (to && to.site) out.push(lk(I_EXT, "공식 사이트", to.site));
+      }
+      return out.length ? `<div class="links">${out.join("")}</div>` : "";
+    }
+    const jrTag = label => `<a class="tag jr" href="${JR_URL}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`;
+
     // Trip is 2026-12-26 .. 12-30 (day 1..5). todayNo = 1..5 during the trip, else 0.
     const TRIP_START = new Date(2026, 11, 26);
     const dayDiff = Math.round((new Date(new Date().setHours(0, 0, 0, 0)) - TRIP_START) / 86400000);
@@ -744,11 +828,12 @@
                     <div class="tags">
                       ${now ? `<span class="tag now">NOW</span>` : ""}
                       <span class="tag">${item.cat}</span>
-                      ${item.jrPass ? `<span class="tag jr">JR패스</span>` : ""}
+                      ${item.jrPass ? jrTag("JR패스") : ""}
                     </div>
                     <div class="place">${item.place}</div>
                     ${item.transport && item.transport !== "-" ? `<div class="transport">${ARROW}<span>${item.transport}</span></div>` : ""}
                     ${item.tip ? `<div class="note">${item.tip}</div>` : ""}
+                    ${linksHtml(item)}
                   </div>
                 </li>`;
             }).join("")}</ol>`;
@@ -835,11 +920,12 @@
       document.getElementById("modal-body").innerHTML = `
         <div class="tags" style="margin-top:12px; --c:${color};">
           <span class="tag">${item.cat}</span>
-          ${item.jrPass ? `<span class="tag jr">JR 간사이 와이드 패스</span>` : ""}
+          ${item.jrPass ? jrTag("JR 간사이 와이드 패스") : ""}
         </div>
         ${item.transport && item.transport !== "-" ? `<div class="box"><small>이동 수단 &amp; 소요시간</small><div style="font-weight:600;">${item.transport}</div></div>` : ""}
         ${item.tip ? `<div class="box${item.warn ? " w" : ""}"><small>비고 / 운영시간 &amp; 팁</small><div style="line-height:1.6;">${item.tip}</div></div>` : ""}
       `;
+      document.getElementById("modal-body").insertAdjacentHTML("beforeend", linksHtml(item));
       lastFocus = document.activeElement;
       document.getElementById("detail-modal").classList.add("open");
       document.getElementById("modal-close").focus();
@@ -855,16 +941,45 @@
         <div class="a-card w">
           <div class="a-row"><span class="a-place">${a.place}</span><span class="a-day">${a.day}</span></div>
           <div class="a-hours">${a.hours}</div>
-          <div class="a-note">${a.note}</div>
+          <div class="a-note">${a.note}</div>${linksHtml({ place: a.place })}
         </div>`).join("");
 
       document.getElementById("ok-list").innerHTML = ALERTS_OK.map(a => `
         <div class="a-card">
           <div class="a-row"><span class="a-place">${a.place}</span><span class="a-day">${a.day}</span></div>
           <div class="a-hours">${a.hours}</div>
-          <div class="a-note">${a.note}</div>
+          <div class="a-note">${a.note}</div>${linksHtml({ place: a.place })}
         </div>`).join("");
     }
+
+    function goInfo(e) {
+      e.preventDefault();
+      setView("info");
+      document.querySelector(".seg").scrollIntoView({ behavior: "smooth" });
+    }
+
+    // Route map: every node opens its place in Google Maps.
+    document.querySelectorAll("svg.route > g[transform]").forEach(g => {
+      const name = g.querySelector("text").textContent;
+      const p = resolve(name);
+      if (!p) return;
+      const a = document.createElementNS("http://www.w3.org/2000/svg", "a");
+      a.setAttribute("href", gmaps(p.q));
+      a.setAttribute("target", "_blank");
+      a.setAttribute("rel", "noopener noreferrer");
+      a.setAttribute("aria-label", name + " 지도에서 열기");
+      g.replaceWith(a);
+      a.appendChild(g);
+    });
+
+    // Reference notes: flight status + JR pass official page.
+    (function () {
+      const li = document.querySelectorAll(".refs li");
+      const add = (el, html) => el && el.insertAdjacentHTML("beforeend", `<div class="links">${html}</div>`);
+      add(li[0], lk(I_EXT, "KE2185 조회", "https://www.google.com/search?q=KE2185+flight+status") +
+                 lk(I_EXT, "KE2186 조회", "https://www.google.com/search?q=KE2186+flight+status"));
+      add(li[2], lk(I_EXT, "JR 간사이 와이드 패스 공식 안내", JR_URL));
+    })();
 
     // D-day badge
     (function () {
